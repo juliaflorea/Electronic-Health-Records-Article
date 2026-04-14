@@ -1,0 +1,820 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta} 
+\tikzset{
+  startstop/.style={
+    rectangle, rounded corners, minimum width=3.5cm,
+    minimum height=1cm, text centered, draw=black,
+    fill=red!30, align=center
+  },
+  process/.style={
+    rectangle, minimum width=3.5cm, minimum height=1cm,
+    text centered, draw=black, fill=blue!30, align=center
+  },
+  decision/.style={
+    diamond, aspect=2, minimum width=3.5cm,
+    text centered, draw=black, fill=green!30, align=center
+  },
+  arrow/.style={thick, ->, >=Stealth} % arrow tip from arrows.meta
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{journalplot/.style={
+  tick label style={font=\small},
+  label style={font=\small},
+  legend style={font=\small, draw=none, fill=none},
+  title style={font=\small},
+  grid=both,
+  major grid style={line width=.2pt, draw=gray!30},
+  minor grid style={line width=.1pt, draw=gray!15},
+  line width=1.0pt,
+  mark size=2.2pt
+}}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{csquotes}
+\usepackage{xurl}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\Urlmuskip=0mu plus 2mu\relax
+\usepackage[style=numeric, sorting=none, giveninits=true, maxcitenames=2, maxbibnames=6, minbibnames=3, doi=true, url=false, isbn=false, uniquelist=false]{biblatex}
+\AtEveryBibitem{%
+  \clearfield{issn}      
+  \clearfield{note}     
+  \clearfield{urldate}  
+}
+\DeclareFieldFormat{doi}{\mkbibacro{DOI}\addcolon\space\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\addbibresource{references.bib}
+
+\title{Redefining Healthcare Data Authority: A Blockchain-Based, Patient-Controlled System}
+
+\author{Julia Florea \\ Costin Badica}
+
+\begin{document}
+\maketitle
+\setlength{\parindent}{0pt} 
+\setlength{\parskip}{1em} 
+
+% Abstract
+
+\begin{abstract}
+Secure and interoperable management of patient data remains a major challenge in digital health, with patient empowerment as a central requirement. This article addresses limitations of traditional centralized Electronic Health Records (EHR) by proposing a decentralized architecture that combines blockchain and the InterPlanetary File System (IPFS). The system is designed to increase patient control over data access while improving security, privacy, accessibility, and interoperability. We evaluate the architecture using qualitative analysis and quantitative experiments focused on security, scalability, retrieval latency, and transaction cost. Results indicate that a blockchain--IPFS hybrid approach is a promising and practical direction for patient-controlled healthcare data management.
+
+
+
+\end{abstract}
+
+% Keywords
+
+\textbf{Keywords:} Blockchain, Patient Data Management, Electronic Health Records, Decentralized Data Storage, Patient Control
+
+% Introduction
+
+\section{Introduction}
+
+\subsection{Purpose}
+The purpose of this article is to present and evaluate a scalable solution to the challenges of managing and accessing healthcare data securely and efficiently. Traditional centralized healthcare systems, particularly those relying on paper records or centralized digital databases, have faced frequent issues related to security, privacy and accessibility. Healthcare systems worldwide face significant challenges in securely storing and exchanging patient data. 
+The World Health Organization highlights that fragmented and non-interoperable EHR systems hinder care coordination, 
+increase the risk of medical errors, and lead to inefficiencies in treatment \cite{WHO2022}. 
+The article introduces a decentralized and interoperable approach, utilizing blockchain and InterPlanetary File System (IPFS), to manage and store the medical data of the patients in a distributed manner. 
+
+In the context of this article, it is important to distinguish between Electronic Medical Records (EMRs) and Electronic Health Records (EHRs), as these terms are frequently used interchangeably, but have different meanings. EMRs are digital versions of paper records, containing patient data such as diagnoses, treatment history, scheduled visits. However, EMRs are often limited to specific practices, making it difficult to share information with other healthcare providers or systems. These types of records are not designed for sharing across multiple institutions.
+
+In contrast, Electronic Health Records (EHRs) are more comprehensive and intended for sharing across multiple healthcare organizations. Unlike EMRs, EHRs are designed to facilitate the sharing of patient information across various healthcare providers and settings, including primary care, hospitals, and even international facilities. This provides a more holistic view of patient history and ongoing treatments. Therefore, EHRs empower patients by providing them with direct access to their records, enabling them to review test results, communicate with healthcare providers and take an active role in managing their health. \cite{McMullen2014}
+
+The article also explores the integration of a predictive model, in order to enhance healthcare outcomes. This model analyzes patient symptoms, to provide accurate diagnoses, based on a large dataset of common medical conditions. This dual approach - storing medical data through decentralization and incorporating Artificial Intelligence for quick diagnosis support - aims to improve the quality of existing healthcare systems and provide insights to medical practitioners and patients.
+
+
+\subsection{Challenges}
+
+ Despite their widespread use, centralized Electronic Health Records (EHRs) face numerous limitations regarding unauthorized access that leads to data breaches, lack of integrity and performance. That is because centralized databases are often maintained by a single entity, creating a single point of failure. By compromising the central server, unauthorized individuals could gain access to a vast amount of medical data. Recent statistics reveal that millions of patient records are exposed annually through healthcare data breaches, with ransomware attacks becoming increasingly frequent \cite{HIPAA2023}. These incidents underscore the urgent need for decentralized solutions that eliminate single points of failure. Blockchain has been identified as a promising technology to mitigate such risks due to its immutable and distributed ledger design. By leveraging consensus mechanisms, blockchain ensures data integrity and transparency while reducing reliance on centralized authorities \cite{Zhang2021}.
+
+
+
+ Another significant issue with these types of systems is the lack of interoperability, which disrupts workflow continuity in existing applications. For instance, multiple healthcare organizations often collaborate with each other to provide certain medical services to patients. This means that healthcare data needs to be transferred from one entity to another in a safe manner, in order to be exchanged and interpreted by all involved parties. By enabling secure, decentralized storage and data sharing, blockchain has the potential to address these challenges. What is important to note here is that blockchain is immutable, making it less vulnerable to external threats, as the data is verified before being sent to another entity and cannot be accessed or manipulated by unauthorized individuals.
+
+ However, integrating blockchain into existing EHR systems is a challenge of its own. Apart from its sensitive nature, healthcare data is complex and voluminous, as it contains both demographic and medical information while being continuously updated over time, in order for patients to have complete records. That is why blockchain must be scalable enough to handle a large amount of data without compromising security and performance. Public blockchain networks may struggle with performance issues, as they process large volumes of patient data. Furthermore, the decentralized nature of blockchain raises concerns about governance and trust, as establishing shared rules for data exchange and access controls can be complex. Recent studies have highlighted additional challenges in blockchain adoption for healthcare, including potential vulnerabilities such as 51\% attacks, smart contract bugs, and scalability bottlenecks. These issues can undermine trust if not properly addressed through advanced consensus mechanisms and secure contract design \cite{Yaqoob2022}.
+
+\subsection{Research Questions}
+This section presents the key research questions that guide the investigation into the potential of a combined blockchain and IPFS solution for medical data storage and management. The questions explore how such a system can improve patient empowerment by improving security, control, integrity, and scalability, while also integrating a predictive model to gain diagnostic insights.
+
+\textbf{1. How effectively does a blockchain-based decentralized system improve data security, control, and accessibility for medical records compared to centralized solutions?}  
+
+Centralized systems are often vulnerable to security breaches and unauthorized access, as a single entity controls the entire database, which means external manipulation can easily occur. This research will compare the benefits of using blockchain and IPFS to traditional approaches, focusing on how decentralized control enhances security and facilitates seamless data access.
+
+\textbf{2. Can a decentralized model effectively balance data control between patients and healthcare providers without compromising on usability and access?}
+
+One of the key advantages of decentralized models is that they offer increased control to patients over their own data. This research will investigate how blockchain's smart contracts enable real-time data sharing through access control requests, allowing patients to grant or revoke access permissions without compromising the usability of the system. The main goal here is to make sure that healthcare providers are able to access the necessary patient data while also maintaining patients' autonomy over their information.
+
+\textbf{3. How effective is blockchain in maintaining data integrity for sensitive medical information compared to centralized database solutions?}
+
+Data integrity is critical in healthcare. One of patients' biggest concerns is that in digital systems their data may be accessed by individuals outside healthcare organizations if it is not protected accordingly. That is why blockchain's immutability is a well-suited feature for this concern. This article will evaluate how decentralized systems can maintain data integrity compared to centralized ones, which are more prone to unauthorized access.
+
+\textbf{4. Does a blockchain-integrated, decentralized model offer a sustainable solution for long-term healthcare data storage, particularly regarding scalability, cost, and performance efficiency?}
+
+Another issue with centralized systems is their higher cost and limited scalability. By integrating IPFS into a blockchain-based application, this research will assess how such an architecture can reduce costs, improve scalability, and ensure high performance, making it a viable long-term solution for healthcare data storage.
+
+\textbf{5. How can predictive health models be enhanced by the integration of decentralized patient data, and what benefits or limitations does this bring?}
+
+Predictive health models rely on patient data to make accurate predictions. This article explores how decentralized storage, where patient data is inputted separately from their medical records, can improve privacy and trust. By ensuring that the predictive model feature does not automatically have access to sensitive medical data, patients can be assured of greater control over their privacy.
+
+\textbf{6. Can patient-controlled data on blockchain support advanced healthcare insights/analytics or diagnosis predictions without violating privacy or security?}
+
+What makes the proposed solution different from the existing ones is the fact that the patients can control their own data on the blockchain. This allows them to choose which data to share for analytics or predictive purposes. This research will look into how blockchain can support advanced healthcare insights, while making sure patient privacy and data security are not compromised. The flexibility to control data sharing is key to empowering patients, while enabling healthcare providers to gain valuable insights.
+
+
+\subsection{Achievements}
+The proposed system represents a significant advancement in managing electronic health records (EHRs). It aims to enhance the accessibility and transparency of the medical data for patients and healthcare professionals, to allow the interoperability of different healthcare systems through the Fast Healthcare Interoperability Resources (FHIR) standard and to offer patients complete control over their records.
+
+A fundamental achievement of the system is to empower patients with greater control over their medical data. Unlike centralized systems, where data control is largely in the hands of healthcare providers or other third party entities, this decentralized approach enables patients to dictate who accesses their information. By utilizing smart contracts, the application allows patients to grant or revoke access in real time, ensuring that data sharing occurs only when initiated by patients and when explicit consent is given. This level of control not only enhances privacy, but also fosters a sense of ownership and trust in the data exchange process.
+
+Since blockchain is immutable, this means that all transactions related to medical records are permanently recorded, including a timestamp and they cannot be retroactively altered. This is the key feature for maintaining the integrity of sensitive records. The decentralized nature of this technology eliminates the single point of failure existing in the centralized approaches, significantly reducing the risks of data breaches. Each interaction in the system is logged as a transaction, providing a transparent and tamper-proof audit trail. 
+
+Integrating IPFS with blockchain technology improves the scalability and performance of the system. IPFS's distributed storage mechanism ensures the data is stored across multiple nodes, facilitating faster access and reducing the load on any single server. The chosen architecture not only supports large scale data storage, but also improves retrieval time, making the system more efficient. Additionally, by offloading data storage from blockchain to IPFS, the solution minimizes data overhead, leading to  overall lower costs and higher performance.
+
+% Related Work
+
+\section{Related Work}
+
+Several existing systems have been developed to enhance the management of electronic health records (EHRs) using blockchain technology. One notable system is described by  Abdullah Al Mamun  et al., \cite{Mamun2022} which explores the use of blockchain for enhancing EHR management by improving data security and ensuring interoperability. This system highlights the potential for decentralized architectures to address vulnerabilities in traditional centralized models. A recent comparative review highlights how blockchain-based EHR systems differ in their approaches to interoperability, access control, and scalability, providing a foundation for evaluating our proposed hybrid blockchain-IPFS architecture \cite{Alam2024}.
+
+Another significant contribution is by HSA Fang et al., \cite{Fang2021} who systematically reviewed blockchain-based personal health record systems. They emphasize the benefits of decentralized data control and secure data sharing, offering patients greater autonomy over their health information. Additionally, Andrew J et al. \cite{Andrew2023} focus on the architectural frameworks of blockchain in healthcare, discussing the security challenges and potential future trends.
+
+Despite the advancements, several gaps remain. Many existing studies, such as those by Rahul Ganpatrao Sonkamble et al., \cite{Sonkamble2024} concentrate on the theoretical aspects of blockchain's interoperability without extensive real-world implementation and scalability testing.
+The literature often lacks comprehensive performance evaluations at scale, which is critical for practical deployment in healthcare systems.
+
+Moreover, while access control is discussed by  E. Psarra et al., \cite{Psarra2024}  there is insufficient research on designing systems that prioritize patient usability and accessibility. Current models tend to focus more on technical aspects than on user-centric features, leaving a gap in addressing the everyday needs of patients managing their own data.
+
+While existing systems have made significant strides in decentralizing EHR management and enhancing security, they often fall short in areas such as scalability, performance, and the integration of advanced analytics, particularly predictive health models. 
+
+Our proposed system builds upon these advancements by integrating blockchain with the InterPlanetary File System (IPFS), ensuring not only data security and decentralized storage, but also enhanced scalability and performance. This integration addresses the scalability gaps identified in previous studies, enabling efficient handling of large volumes of medical data without compromising system performance.
+
+A distinctive feature of the system is its incorporation of a predictive health model, which leverages patient-controlled data to generate health insights and diagnoses. Unlike traditional systems, where predictive models rely on centralized data access, our approach empowers patients to decide what data can be used for predictions. This model maintains patient privacy while offering valuable health predictions, a significant improvement over existing systems that do not integrate such functionality.
+
+Interoperability is another critical component of our system, achieved through adoption of the Fast Healthcare Interoperability Resources (FHIR) standard. By integrating FHIR resources and REST-based exchange, the system supports standardized data sharing across providers and platforms, improving care coordination and continuity. The architecture is designed to align with HIPAA security and privacy principles; however, full regulatory compliance requires formal legal, organizational, and operational audits beyond the scope of this study.
+
+By combining decentralized data storage with predictive analytics and FHIR-based interoperability, the proposed system addresses key limitations of current blockchain-based EHR solutions. It improves transparency and access control while preserving patient authority over data sharing, and it provides a foundation for privacy-aware predictive support in clinical workflows.
+
+% System Overview
+
+\section{System Overview}
+
+\subsection{Architecture Design}
+The proposed system provides a decentralized approach to Electronic Health Record management, combining blockchain for metadata and permission control with IPFS for secure off-chain storage. This hybrid design targets scalability, cost efficiency, and security while aligning technically with interoperability and privacy frameworks such as FHIR and HIPAA principles.
+
+The architecture consists of multiple key components. One of the most significant ones is blockchain, which acts as a tamper-proof ledger that registers metadata about the health records stored in IPFS. Storing complex data such as medical information directly on the blockchain could cause higher costs and overhead, leading to a poor performance. For this reason, the data kept in the blockchain includes patient identifiers and access permissions, encrypted hashes of medical records stored in IPFS,smart contracts-based access control mechanisms, audit logs of all access and modifications. By using this approach, the system prevents unauthorized alterations and ensure that only authorized users can view and manage records.
+
+Hand in hand with blockchain goes InterPlanetary File System, the location where the actual medical records are stored. IPFS is a decentralized file storage system, which uses a content-addressable approach, meaning each piece of data gets a unique hash called content identifier. The use of IPFS for medical storage has been explored in several studies, showing its advantages for storing large datasets such as medical imaging files due to its distributed and deduplication-based structure \cite{Benet2014, Sharma2023}. The more voluminous medical data is stored in this distributed system and the hashes of the patient records are then transferred to the blockchain. This allows modifying the data in an easier manner than if the data was stored directly in the blockchain. 
+
+Because the data is kept in a network with interconnected nodes, each node contains pieces of the data with a content identifier, in order for the information to be retrieved from each node that has a copy in a short amount of time. The hashes of the records are then added to the blockchain, such that the smart contracts can store references to the off-chain data. When the data needs to be retrieved, the IPFS hash can be used to fetch the corresponding content from the network. 
+
+Smart contracts are another relevant component in the architecture context.
+They represent smaller programs executed on the blockchain, implementing certain actions when different conditions are met. These programs define the terms and conditions between the parts involved and they are automatically executed when the predefined conditions are met in the system. 
+
+In the context of electronic health records, when a patient wants to share data to a practitioner, a method implemented in the contract is triggered when clicking a button or taking a certain action in the user interface, leading to a transaction being created. If the transaction is authorized by the patient, it is then added to the block and the practitioner gains access to the data. 
+
+Each health record is translated to a hash function, which is unique and can only be decrypted if the person who owns the data gives their consent. Therefore, when a record is updated and the patient agrees to share their medical data, this action is logged in the blockchain as a transaction. The patients can view each time an information is updated and can approve or revoke sharing the data with other users. This approach eliminates the need for third-party access managers, ensuring a trustworthy and secure healthcare data-sharing system.
+
+To ensure a seamless integration with existing healthcare systems, the proposed solution follows the Fast Healthcare Interoperability Resources standard. FHIR has emerged as a widely adopted standard for structuring and exchanging medical data across different systems. Its modular, resource-based design allows seamless integration of decentralized 
+applications with existing hospital and laboratory information systems \cite{HL7FHIR2023}. This standard structures the medical data into JSON-based resources, supporting data exchange between hospitals, labs and specialists, using RESTful APIs to facilitate real-time access. 
+
+Moreover, for each actor in our system, a FHIR resource is created containing all the necessary information entered by the user in the registration process.In addition to blockchain-based access control, decentralized identity (DID) frameworks are increasingly being explored to strengthen authentication in healthcare systems. By integrating DID, patients can maintain a secure, self-sovereign identity that interoperates across different platforms without relying on centralized authorities, further enhancing privacy and security \cite{Zhang2023}.
+
+After the user registers and performs different actions in the application, the FHIR resource may change, being updated with specific information. For instance, it can contain references to other main resources (patient, practitioner, proxy) or to medical information for the patient (appointments, diagnoses, treatment plans). This approach is suitable for our solution, as it allows structured and standardized medical data storage, making it easier for healthcare providers to access and interpret the data across multiple platforms.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{SystemArchitectureDiagram_pro.png}
+    \caption{System architecture of the healthcare platform, illustrating actor interactions, smart-contract access control, and off-chain encrypted record storage.}
+    \label{fig:system-architecture}
+\end{figure}
+
+
+To gain a more comprehensive understanding of the system, Figure 1 presents the design and flow behind storing and managing the health records.
+
+The three main actors in this architecture are the patient - the central entity, who owns and manages their medical records, the practitioner - a healthcare professional who needs access to the patient's data for treatment and consultation and the proxy - an authorized representative (e.g., family member, social assistant) who can access and manage the patient’s records when needed. 
+
+This solution is designed with a patient-first approach, addressing a major gap in the existing EHR systems.Traditional systems prioritize healthcare institutions and practitioners, often limiting the patient's control over their own data. This architecture innovates by empowering the patient as the key decision-maker in their medical data management.
+
+For each actor, a structure consisting of relevant and less voluminous attributes is created on the blockchain. Each actor corresponds to a main FHIR resource, containing smaller resources related to medical information, which compose the electronic health records. These resources are constructed in JSON format and then are stored in IPFS, along with unique hashes. The hashes are then transferred and kept on the blockchain, through smart contracts, guaranteeing immutability, integrity, and verifiability without exposing sensitive data. When a patient, practitioner, or proxy requests access, the smart contract verifies permissions and grants access accordingly.
+
+\subsection{Key Features}
+
+The application provides a decentralized, secure, and interoperable electronic health records (EHR) management system, allowing patients to maintain full control over their medical data while enabling seamless collaboration between healthcare providers. By integrating blockchain technology, IPFS, and healthcare standards such as FHIR (Fast Healthcare Interoperability Resources) and HIPAA (Health Insurance Portability and Accountability Act) compliance measures, the system ensures secure access, efficient data exchange, and regulatory adherence across different medical institutions.
+
+A core feature of the application is the patient-controlled access  management, ensuring that individuals have full authority over their medical information. Unlike most of the existing EHR systems, where access permissions are often dictated by the healthcare providers or institutions, this approach empowers patients to explicitly grant or revoke access to their data. The smart contract architecture enforces these permissions in a transparent and immutable manner.
+
+Upon registration, a patient's identity and associated data are stored as a FHIR compliant resource. This resource is then uploaded to IPFS, generating a unique hash, which references the medical record. The hash is subsequently stored on the Ethereum blockchain, ensuring integrity and verifiability, while preventing unauthorized modifications. Each patient structure in the smart contract maintains an access control list mapping, which allows practitioners or proxies who have permission to view or modify data.
+
+When a patient grants access to either a healthcare professional or a proxy, a transaction is triggered via the smart contract method, updating the access list on-chain. The designated practitioner or proxy can then retrieve the patient's IPFS hash, fetching medical data securely. If the patient decides to revoke access, another transaction removes the specific role from the access list, effectively preventing further data retrieval. This method eliminates third-party access managers, ensuring only the patient has control and power of decision over who can access their data.
+
+Additionally, the system incorporates proxy access management, allowing designated individuals to manage a patient's records and act on behalf of them when they are unable to do so. Patients can assign a proxy through their user interface, generating a transaction which grants them access to interact with the systems in the same way as patients.
+
+The application ensures interoperability, by adhering to the Fast Healthcare Interoperability Resources (FHIR) standard, which is a widely accepted framework for structuring and exchanging medical data between healthcare systems. FHIR has been widely adopted as a standard for data exchange due to its flexible and modular design, which facilitates seamless integration with various healthcare systems and APIs \cite{Mandel2016}. It enables the health records to be stored as standardized JSON objects, ensuring compatibility with hospitals, laboratories, clinics and national health systems. At the core of this interoperability system, each role in the system is represented as a FHIR resource,including structured fields, such as demographic and medical information, access permissions, associations. These resources are linked to several medical events, such as appointments, diagnoses, treatment plans, using FHIR references, guaranteeing patient data remains organized and easily retrievable.
+
+Interoperability is further facilitated through RESTful APIs, which allow external healthcare providers to request, retrieve and update records in a secure and standardized manner. When an authorized practitioner or institution accesses patient data, the system verifies permissions via smart contracts, retrieves the corresponding FHIR resource from IPFS and formats it in a way that is compatible with existing EHR systems. This prevents data compartmentalization, ensuring medical information can be seamlessly exchanged across multiple platforms, enhancing continuity of care.
+
+The key reason for why interoperability is particularly crucial in medical systems is represented by the coordination of patient care. This means that specialists, general practitioners and emergency medical teams are able to access real-time patient information regardless of where previous treatments were conducted. Moreover, the integration of FHIR with proxy management ensures that when a legally designated proxy accesses records, their requests follow the same standardized format. FHIR's standardized approach ensures that even complex proxy interactions remain consistent and understandable across diverse healthcare platforms \cite{HL7FHIR2023}.
+  
+The system is designed with HIPAA requirements in mind. HIPAA establishes strict privacy and security obligations for electronic health data, including confidentiality, integrity, and availability. In this work, these requirements are addressed at the technical level through role-based access control, encryption, auditability, and identity verification. Nevertheless, legal compliance cannot be claimed from technical design alone and must be validated through formal compliance assessment in real deployment settings.
+
+A key HIPAA-related safeguard is role-based access control, implemented through strict authentication, immutable access logs, and encryption of data stored in IPFS. Smart contracts bind permission changes to explicit authorization events. This model is especially relevant when patients are legally unable to manage records directly (e.g., minors or incapacitated individuals), where the proxy access mechanism provides controlled delegation.
+
+There are two ways in which a proxy can register into the system, depending on the scenarios described above. Proxies can either be designated by the patients within the system or register themselves by using a Power of Attorney (POA) document. When a patient designates the proxy, a unique token is generated and linked to the patient's blockchain identity. This token is securely sent via email and must be provided by the proxy at registration, to establish the association. If the proxy is not designated by the patient, they can submit a POA document at registration, which is automatically processed using PDF text extraction and pattern-matching algorithms to verify its authenticity. Once validated, the proxy gains access to the records, with all interactions secured on the blockchain. To comply with HIPAA regulations, certain restrictions apply, such as ensuring that proxy accounts for minors under 16 years old remain valid until the child reaches legal age.
+
+
+\subsection{Predictive Model Overview}
+The system integrates a predictive health model designed primarily to support patients with an initial understanding of their potential health condition, before seeking professional medical help from practitioners. This feature acts as an assistive tool, allowing users to identify possible diagnoses based on their selected medical symptoms. Therefore, this model is not intended to replace professional help, but it allows patients to gain insight into their medical state, which can guide them in deciding whether they need immediate care, provide access to certain practitioners, and schedule an appointment, or monitor their symptoms over time. AI-driven predictive analytics are becoming increasingly important in healthcare, with models trained on decentralized datasets showing promise for improving early diagnosis and patient outcomes \cite{Esteva2019, Razzak2019}. The predictive model improves patient awareness and engagement while complementing the secure health record management functionality of the system.
+
+Artificial Intelligence and machine learning techniques have increasingly been applied to healthcare for 
+tasks such as early disease detection, personalized treatment planning, and workflow optimization. 
+Studies have shown that models like Random Forest and Support Vector Machines can achieve strong performance 
+in predicting patient outcomes when trained on comprehensive datasets \cite{Esteva2019}.
+
+The model operates separately from the main health records storage layer, in order to preserve data privacy and HIPAA compliance. When a patient submits a list of symptoms through the interface, these inputs are temporarily processed by the model and are not stored directly or associated with their complete medical record, unless specific consent is provided. Only the prediction result is stored, and even then, it is managed through blockchain-based access control to guarantee transparency and patient ownership. This approach ensures patients can benefit from AI-driven insights, while maintaining control over their data.
+
+For developing the diagnosis model, a publicly available dataset containing the most common symptoms occurring in patients was selected. The dataset contains 4920 records, each containing 132 features representing symptoms. In the application, these features correspond to the symptoms a patient selects in the user interface, while the target variable represents the predicted medical condition.
+
+The data was split into training 75\% (3690 records) and testing  25\% (1230 records) subsets to ensure sufficient data for both model learning and performance evaluation. Before training, several preprocessing methods were applied: 
+
+\begin{itemize}
+    \item \textbf{Missing value removal} to ensure data integrity.
+    \item \textbf{Encoding of the target variable} for converting categorical diagnosis labels into numerical format using \textit{LabelEncoder}.
+    \item \textbf{Class balancing with Synthetic Minority Over-Sampling Technique (SMOTE)} to generate synthetic samples for underrepresented diagnoses, preventing the model from being biased toward more frequent conditions.
+\end{itemize}
+
+These steps produced a clean and balanced dataset, improving reliability and helping the model generate consistent predictions. To determine the most effective predictive approach, three algorithms were trained and evaluated:
+
+\begin{enumerate}
+    \item \textbf{Support Vector Classifier (SVC)}
+    \item \textbf{Gaussian Naive Bayes (Gaussian NB)}
+    \item \textbf{Random Forest Classifier}
+\end{enumerate}
+
+For integrating the predictive model into the main EHR system, a privacy-preserving workflow was designed: 
+
+\begin{enumerate}
+    \item Patients select symptoms through the application’s interface.
+    \item The data is processed off-chain, ensuring it remains separate from the blockchain and IPFS layers to protect patient privacy.
+    \item The prediction output, containing a ranked list of possible diagnoses and confidence scores, is returned to the patient.
+    \item If the patient consents, the prediction can be stored in IPFS and referenced on the blockchain for later review by authorized practitioners.
+    \item Smart contracts manage permissions for accessing the prediction results, guaranteeing transparency and traceability.
+\end{enumerate}
+
+From a functional perspective, patients can use the model to gain preliminary insights about their condition, while practitioners can use these predictions to prioritize cases, plan further investigations, and support diagnostic decisions.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\normalsize,
+  node distance=1.2cm,
+  flowstart/.style={
+    rectangle, rounded corners=2.5mm,
+    minimum width=5.4cm, minimum height=1.05cm,
+    text width=5.1cm, align=center,
+    draw=blue!85!black, line width=1.0pt,
+    fill=blue!10
+  },
+  flowproc/.style={
+    rectangle, rounded corners=1.8mm,
+    minimum width=5.4cm, minimum height=1.15cm,
+    text width=5.1cm, align=center,
+    draw=teal!70!black, line width=1.0pt,
+    fill=teal!12
+  },
+  flowdecision/.style={
+    diamond, aspect=2.0, minimum width=4.6cm,
+    text width=3.9cm, align=center,
+    draw=cyan!80!black, line width=1.0pt,
+    fill=cyan!16, inner sep=1.4pt
+  },
+  flowarrow/.style={-{Stealth[length=3.2mm,width=2.2mm]}, line width=1.05pt, draw=blue!70!black}
+]
+
+  \node (start) [flowstart] {Patient enters symptoms};
+
+  \node (proc1) [flowproc, below=of start] {
+    Preprocess symptoms\\
+    (tokenize, normalize, encode)
+  };
+
+  \node (proc2) [flowproc, below=of proc1] {
+    Random Forest inference\\
+    (diagnosis + confidence scores)
+  };
+
+  \node (proc3) [flowproc, below=of proc2] {
+    IPFS reference check\\
+    (matching cases / labels)
+  };
+
+  \node (dec) [flowdecision, below=1.25cm of proc3] {
+    Save prediction on-chain?
+  };
+
+  \node (proc4a) [flowproc, right=4.6cm of dec] {
+    Encrypt output, store in IPFS,\\
+    write CID on blockchain
+  };
+
+  \node (proc4b) [flowproc, below=1.55cm of dec] {
+    Return result only to patient\\
+    (no blockchain persistence)
+  };
+
+  \node (stop) [flowstart, below=1.3cm of proc4b] {
+    Doctor/Proxy accesses prediction only with patient permission
+  };
+
+  \draw[flowarrow] (start) -- (proc1);
+  \draw[flowarrow] (proc1) -- (proc2);
+  \draw[flowarrow] (proc2) -- (proc3);
+  \draw[flowarrow] (proc3) -- (dec);
+
+  \draw[flowarrow] (dec.east) -- ++(0.5,0) |- (proc4a.west) node[midway, above, font=\normalsize\bfseries] {Yes};
+  \draw[flowarrow] (dec.south) -- (proc4b.north) node[midway, right, font=\normalsize\bfseries] {No};
+
+  \draw[flowarrow] (proc4a.south) |- (stop.east);
+  \draw[flowarrow] (proc4b.south) -- (stop.north);
+
+\end{tikzpicture}
+\caption{Technical workflow of predictive-model integration with blockchain and IPFS, showing secure data flow from symptom input to controlled result storage.}
+\label{fig:predictive-workflow}
+\end{figure}
+
+
+
+% Evaluation
+
+\section{Evaluation}
+
+\subsection{Qualitative Evaluation}
+
+\textbf{System Architecture Evaluation}
+
+The proposed architecture integrates InterPlanetary File System (IPFS) for decentralized off-chain storage of Electronic Health Records (EHRs) with an Ethereum-based blockchain smart contract for secure referencing of stored records through immutable Content Identifiers (CIDs). This specific design separates data storage from metadata management, ensuring both scalability and data integrity.
+
+\textbf{Data Storage Mechanism}
+
+Medical records are stored off-chain in IPFS, which uses content-addressing to generate a unique CID for each record. The CID acts as a fingerprint of the file, ensuring that even a single-byte modification would result in a completely different CID. This approach prevents tampering, as the blockchain only stores the hash, not the actual medical data, thus maintaining patient privacy while reducing blockchain storage costs.
+
+The storage process follows three steps:
+
+\begin{itemize}
+    \item The medical record is added to IPFS.
+    \item The CID is then stored in the smart contract using the set hash function.
+    \item Authorized entities can later retrieve the CID via the smart contract and fetch the corresponding file directly from IPFS.
+\end{itemize}
+
+This design guarantees a secure and tamper-proof environment through blockchain, while IPFS handles efficient distributed file storage.
+
+IPFS's peer-to-peer network inherently supports horizontal scalability, as each additional node strengthens the network’s capacity to handle data distribution and retrieval. Unlike centralized systems, where a single point of failure can disrupt operations, IPFS automatically replicates data across nodes, maintaining high availability and resilience even during node or network failures.
+
+Furthermore, because data is content-addressed, duplicate storage is avoided — only unique files generate new CIDs. This results in efficient storage utilization and faster retrieval times as the network grows.
+
+From a healthcare perspective, this architecture enables:
+
+\begin{itemize}
+    \item Scalable storage of diverse data types, from small individual patient records to large imaging datasets.
+    \item Reliable access during emergencies, as IPFS can reroute requests to available nodes.
+    \item Cost reduction, as storage expansion relies on distributed infrastructure rather than centralized servers.
+\end{itemize}
+
+\textbf{Interpretation}
+
+This evaluation shows that the system’s architecture conceptually supports scalability, reliability, and data integrity. While quantitative performance tests validate these claims numerically (see Section 4.2), the qualitative analysis confirms that the use of a decentralized, peer-to-peer storage network combined with blockchain immutability provides a robust foundation for secure and efficient healthcare record management.
+
+\textbf{Smart Contract Data Integrity}
+
+The smart contract serves as the main component for medical record references by storing and managing the CIDs generated by IPFS. Its core function, set hash, associates a patient’s Ethereum address with their record’s CID, while the get hash function retrieves it for authorized users.
+
+During testing, we performed the following steps:
+
+\begin{enumerate}
+    \item A sample medical record was added to IPFS, generating the CID.
+    \item This CID was stored on-chain using the set hash function.
+    \item Retrieval via the smart contract returned the exact same CID, confirming consistency.
+    \item Fetching the file directly from IPFS confirmed that the underlying medical data remained intact and unmodified.
+\end{enumerate}
+
+\textbf{Observations}
+
+This test validates that the smart contract:
+
+\begin{itemize}
+    \item Prevents data tampering, as no party can alter the stored CID without generating a completely different hash.
+    \item Maintains immutable audit trails, ensuring accountability and traceability for all medical record updates.
+    \item Supports patient control, allowing only authorized addresses to update or access their record references.
+\end{itemize}
+
+\textbf{Interpretation}
+
+This evaluation validates that the smart contract reliably protects the integrity of medical records through the immutability of blockchain.
+By decoupling the storage layer (IPFS) from the indexing and access control layer (blockchain), the system achieves the following:
+
+\begin{enumerate}
+    \item Integrity: Medical data remains unmodified throughout its lifecycle.
+    \item Authenticity: Blockchain guarantees that the record reference originates from an authorized source.
+    \item Resilience: Even if data is distributed across multiple IPFS nodes, the blockchain maintains a single source of truth for indexing.
+\end{enumerate}
+
+As a result, this architecture provides a trustworthy and verifiable framework for handling sensitive healthcare data, addressing both security and traceability under operational conditions.
+
+\textbf{Compliance Assessment}
+
+Healthcare systems must comply with strict privacy and security regulations to protect sensitive patient data. Two key standards relevant to this project are Health Insurance Portability and Accountability Act (HIPAA) and Fast Healthcare Interoperability Resources (FHIR), which establish guidelines for secure data handling and interoperability in healthcare environments.
+
+\textbf{HIPAA Alignment}
+
+The proposed architecture addresses HIPAA’s core principles of confidentiality, integrity, and availability of medical data:
+
+\begin{enumerate}
+    \item \textbf{Confidentiality}:
+      \begin{itemize}
+        \item Medical records are stored off-chain in IPFS using content-addressed storage, ensuring no personally identifiable information (PII) resides directly on the blockchain.
+        \item Access to IPFS records is restricted through smart contract-controlled permissions, allowing only authorized practitioners, patients, or designated proxies to retrieve data.
+        \item Encryption can be applied to files before adding them to IPFS, further preventing unauthorized access.
+       \end{itemize}
+    \item \textbf{Integrity}:
+        \begin{itemize}
+        \item The use of immutable CIDs stored on-chain guarantees that medical records cannot be altered without detection. Any modification generates a new CID, providing a clear audit trail for all updates.
+        \item Smart contracts enforce strict access control, ensuring that only approved transactions can modify the linkage between patient addresses and their medical records.
+       \end{itemize}
+    \item \textbf{Availability}:
+         \begin{itemize}
+        \item IPFS’s distributed nature ensures data remains accessible even during node failures or network disruptions, meeting HIPAA’s requirement for data resilience and disaster recovery.
+       \end{itemize}
+\end{enumerate}
+
+Previous research has demonstrated that blockchain solutions can meet HIPAA requirements when combined with proper encryption and access control, although formal audits are essential before production deployment \cite{Azaria2016}.
+
+\textbf{FHIR Interoperability}
+
+The system design also considers FHIR standards, which enable structured and interoperable healthcare data exchange:
+
+\begin{itemize}
+    \item Medical data stored in IPFS can be encoded in FHIR-compliant JSON formats, ensuring compatibility with existing electronic health record systems.
+    \item Smart contracts act as controlled access points, letting external systems verify FHIR resources without directly exposing patient data.
+\end{itemize}
+
+\textbf{Interpretation}
+
+The evaluation shows that the decentralized storage and blockchain-based indexing approach provides a good foundation for regulatory compliance:
+
+\begin{itemize}
+    \item HIPAA compliance is supported through encryption, access control, and immutable record-keeping.
+    \item FHIR compatibility promotes seamless integration with traditional healthcare infrastructures, facilitating adoption by hospitals and clinics.
+    \item Although formal audits and certification are still needed for full compliance, the current design already aligns with privacy and interoperability principles, offering a secure framework for sensitive health data.
+\end{itemize}
+
+
+
+
+
+
+
+
+\subsection{Quantitative Evaluation}
+
+\textbf{Transaction Cost Analysis}
+
+The evaluation of transaction costs was conducted to determine the financial feasibility and scalability of the proposed decentralized healthcare system. Each key smart contract function was executed multiple times to measure gas usage, which directly correlates with the operational cost of interacting with the blockchain.
+
+The following operations were analyzed:
+\begin{itemize}
+    \item add agent: Registers patients and doctors on the platform.
+    \item set hash: Updates a patient’s IPFS-based medical record reference.
+    \item permit access: Grants access to a doctor for a patient’s data.
+    \item request appointment: Requests an appointment between a patient and a doctor.
+    \item accept appointment: Doctor confirms a scheduled appointment.
+    \item revoke access: Revokes a doctor’s access to a patient’s data.
+\end{itemize}
+
+The results are summarized in Table \ref{tab:gas_costs}, where gas costs are provided alongside their equivalent values in ETH and USD, assuming a gas price of 20 Gwei and an ETH market price of \$2400.
+
+The highest cost operation is request appointment, consuming 208,300 gas on average (\$10.00 per transaction).
+Conversely, set hash, which stores an IPFS CID, is lightweight, requiring only 31,034 gas (\$1.49 per transaction).
+
+From a scalability perspective, these costs imply that while routine record updates are affordable, high-volume operations like appointment scheduling could become a financial bottleneck at scale.
+For instance, processing 10,000 appointments per month would cost approximately: \[
+10{,}000 \times \$10.00 = \$100{,}000
+\]
+
+
+
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|r|r|r|r|}
+\hline
+\textbf{Operation} & \textbf{Average Gas Used} & \textbf{Gas Price (Gwei)} & \textbf{Cost (ETH)} & \textbf{Cost (USD)} \\ \hline
+add\_agent (patient) & 87,856 & 20 & 0.001757 & 4.22 \\ \hline
+add\_agent (doctor) & 119,992 & 20 & 0.002400 & 5.76 \\ \hline
+set\_hash (update) & 31,034 & 20 & 0.000621 & 1.49 \\ \hline
+permit\_access (grant) & 116,350 & 20 & 0.002327 & 5.58 \\ \hline
+requestAppointment & 208,300 & 20 & 0.004166 & 10.00 \\ \hline
+acceptAppointment & 66,049 & 20 & 0.001321 & 3.17 \\ \hline
+revoke\_access & 46,051 & 20 & 0.000921 & 2.21 \\ \hline
+\end{tabular}
+\caption{Average gas usage and transaction cost of core \texttt{MedicalRecords} operations under a 20 Gwei gas price and 2400 USD/ETH assumption.}
+\label{tab:gas_costs}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[journalplot,
+            ybar,
+            bar width=11pt,
+            xlabel={Transaction type},
+            ylabel={Cost (USD)},
+            symbolic x coords={Add patient,Add doctor,Set hash,Permit access,Req. appt.,Accept appt.,Revoke access},
+            xtick=data,
+            x tick label style={rotate=35, anchor=east, align=right},
+            height=7.5cm,
+            width=0.95\textwidth,
+            nodes near coords,
+            nodes near coords style={font=\scriptsize},
+            ymin=0,
+            ymax=11
+        ]
+            \addplot[fill=blue!55!black, draw=blue!70!black] coordinates {
+                (Add patient,4.22)
+                (Add doctor,5.76)
+                (Set hash,1.49)
+                (Permit access,5.58)
+                (Req. appt.,10.00)
+                (Accept appt.,3.17)
+                (Revoke access,2.21)
+            };
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Average smart-contract cost per operation (USD), highlighting appointment requests as the dominant transaction-cost driver.}
+    \label{fig:gas-costs}
+\end{figure}
+
+
+\textbf{Interpretation}
+
+The results suggest that further optimization would be necessary to cut the transaction costs, such as:
+
+\begin{itemize}
+    \item Layer 2 solutions (e.g., Polygon or Optimism) to reduce per-transaction fees.
+    \item Batch processing of similar transactions.
+    \item Dynamic gas pricing models to align with network congestion.
+\end{itemize}
+
+The results indicate that while the architecture works efficiently at small and medium scales, transaction fees could become a challenge if the system were deployed widely. Implementing Layer 2 solutions such as Polygon or Optimism has been proven to reduce transaction costs significantly, making decentralized healthcare systems more scalable and financially viable \cite{Wang2021}.
+
+\textbf{Efficiency and Scalability of Data Retrieval}
+
+To assess the efficiency and scalability of data retrieval, we conducted latency tests under two scenarios:
+\begin{enumerate}
+    \item Replicated Network Retrieval – simulating a stable, well-connected network.
+    \item Failure Simulation – mimicking partial node failures to test resilience.
+\end{enumerate}
+
+Each test was run five times per file size, and the average retrieval time was calculated. File size categories were defined as follows:
+
+\begin{itemize}
+    \item Small file: 1 KB (basic JSON record)
+    \item Medium file: 100 KB (extended record with multiple entries)
+    \item Large file: 10 MB (bulk medical data for stress testing)
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|>{\centering\arraybackslash}p{4.4cm}|>{\centering\arraybackslash}p{4.7cm}|}
+        \hline
+        \textbf{File Size} & \textbf{Average Retrieval Time (Replicated)} & \textbf{Average Retrieval Time (Failure Simulation)} \\
+        \hline
+        Small (\textasciitilde 1 KB)   & 0.052 s & 0.056 s \\
+        \hline
+        Medium (\textasciitilde 100 KB) & 0.065 s & 0.071 s \\
+        \hline
+        Large (\textasciitilde 10 MB)  & 0.078 s & 0.082 s \\
+        \hline
+    \end{tabular}
+    \caption{Average IPFS retrieval time by file size under replicated-network and failure-simulation scenarios.}
+    \label{tab:retrieval_times}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[journalplot,
+            xlabel={File size},
+            ylabel={Retrieval time (s)},
+            symbolic x coords={1 KB,100 KB,10 MB},
+            xtick=data,
+            legend style={at={(0.5,-0.2)},anchor=north,legend columns=-1},
+            width=0.95\textwidth,
+            height=7cm,
+            ymin=0.045,
+            ymax=0.09
+        ]
+        \addplot[color=blue!65!black,mark=*] coordinates {(1 KB,0.052) (100 KB,0.065) (10 MB,0.078)};
+        \addplot[color=orange!85!black,mark=square*] coordinates {(1 KB,0.056) (100 KB,0.071) (10 MB,0.082)};
+        \legend{Replicated network,Failure simulation}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Average IPFS retrieval latency by file size across replicated-network and failure-simulation conditions, with all measurements below 0.1 s.}
+    \label{fig:retrieval-times-graph}
+\end{figure}
+
+
+\textbf{Observations}
+
+\begin{enumerate}
+    \item Low Latency Across Sizes: Even for large files (~10 MB), the retrieval time remained well below 0.1 seconds, demonstrating that IPFS can efficiently handle varying data sizes.
+    \item Minimal Performance Degradation in Failure Scenarios: The increase in retrieval time between the replicated environment and the failure simulation was negligible (4–7 ms on average).
+
+\begin{itemize}
+    \item Example: For the large file, latency increased from 0.078s to 0.082s, only a 5\%  difference.
+    \item This behavior shows IPFS’s resilience—when a node fails, it simply redirects requests to others in the network.
+    
+\end{itemize}
+   \item Scalability for Medical Use Cases:
+The system maintained sub-second performance even with files that simulate bulk patient histories. This is critical in healthcare, where delayed access to patient data can impact decision-making.
+\end{enumerate}
+
+\textbf{Interpretation}
+
+These results confirm that IPFS’s distributed peer-to-peer architecture:
+\begin{itemize}
+    \item Continues to perform efficiently even as file sizes increase.
+    \item Offers high availability and resilience, even in partially degraded networks.
+    \item Is well-suited for storing both lightweight individual records and large datasets such as diagnostic images or laboratory result.
+\end{itemize}
+
+Previous research has also demonstrated the scalability of IPFS for medical applications, confirming that distributed file systems can maintain sub-second retrieval times even as the number of nodes increases \cite{Kumar2024}.
+
+\textbf{Predictive Model Performance}
+
+To quantitatively evaluate the predictive analytics component, three machine learning algorithms were trained and tested on the prepared dataset: Support Vector Classifier (SVC), Gaussian Naive Bayes (Gaussian NB), and Random Forest.
+
+The goal was to identify the most reliable model for predicting potential patient diagnoses based on self-reported symptoms.
+
+\textbf{Methodology}
+
+\begin{itemize}
+    \item Data Split:
+    \begin{itemize}
+        \item 75\% training data (3,690 records)
+        \item 25\% testing data (1,230 records)
+    \end{itemize}
+    \item Validation: 10-fold cross-validation on the training set.
+    \item Metrics Evaluated: Accuracy, precision, recall, and F1-score.
+    \item Overfitting Check: Performance on the testing set compared to training cross-validation results.
+\end{itemize}
+
+The table below summarizes cross-validation and test accuracies for each algorithm:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Algorithm} & \textbf{Cross-Validation Accuracy} & \textbf{Test Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} \\
+\hline
+SVC           & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+Gaussian NB   & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+Random Forest & 1.00 & 0.98 & 0.99 & 0.98 & 0.98 \\
+\hline
+\end{tabular}
+\caption{Cross-validation and held-out test performance metrics for the evaluated classification algorithms.}
+\label{tab:model_metrics}
+\end{table}
+
+
+The confusion matrix for the final Random Forest model is presented below:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{ConfusionMatrix.png}
+    \caption{Confusion matrix of the final Random Forest model on the held-out test set, showing strong diagonal concentration and limited off-diagonal error.}
+    \label{fig:confusion_matrix_rf}
+\end{figure}
+
+
+
+\textbf{Interpretation}
+
+ Both SVC and Gaussian NB initially achieved perfect accuracy (1.00), suggesting potential overfitting. Random Forest achieved 0.98 accuracy, demonstrating slightly lower performance but greater generalization capabilities and resistance to overfitting.
+
+To mitigate overfitting, cross-validation was applied, ensuring the models performed consistently across multiple subsets of data. Hyperparameter tuning was performed with GridSearchCV for SVC to optimize its performance, while the Random Forest model integrated feature selection techniques to handle the dataset’s high dimensionality and improve computational efficiency.
+
+Even though SVC and Gaussian NB performed perfectly in tests, they are harder to interpret and more likely to overfit, which limits their practical use. The Random Forest Classifier was selected as the final model because it offers:
+
+\begin{itemize}
+    \item \textbf{High accuracy (98\%)} while avoiding severe overfitting.
+    \item \textbf{Improved interpretability}, allowing practitioners and system administrators to understand which symptoms most influence predictions.
+    \item \textbf{Scalability and feature selection}, making it efficient for large datasets and real-time symptom evaluation.
+\end{itemize}
+
+Given these results, Random Forest appears to be the most suitable option for supporting patients and clinicians in daily healthcare settings.
+
+
+
+% Results and Discussion
+
+\section{Results and Discussion}
+
+\subsection{Findings}
+
+The evaluation confirmed that integrating IPFS with blockchain provides a secure and scalable solution for managing electronic health records.
+
+Key benefits identified include:
+
+\begin{itemize}
+    \item High resilience and availability: Even under failure scenarios, data retrieval latency remained below 0.1 seconds, demonstrating IPFS’s fault tolerance and suitability for real-time healthcare applications.
+    \item Strong data integrity and security: The blockchain layer ensures immutability of stored CIDs, preventing tampering and providing a verifiable audit trail.
+    \item Cost-effective record management: Routine record updates require minimal gas, making the system viable for low to moderate transaction volumes.
+    \item Interoperability potential: By adopting FHIR-compliant data formats and blockchain-based access control, the system can integrate with existing healthcare infrastructure.
+\end{itemize}
+
+Challenges identified include:
+
+\begin{itemize}
+    \item High appointment scheduling costs: The request appointment operation was the most expensive, potentially limiting scalability under high traffic conditions.
+    \item Regulatory compliance hurdles: While the system aligns technically with HIPAA and FHIR principles, full compliance would require formal audits and extensive legal validation.
+    \item Machine learning limitations: Although the Random Forest model achieved high accuracy, overfitting concerns with SVC and Gaussian NB highlight the need for continuous retraining and diverse datasets.
+\end{itemize}
+
+\subsection{Comparison to Centralized Systems}
+
+Recently, decentralized healthcare systems are being used more often as a solution to the limitations of traditional centralized architectures. Research has demonstrated that the distribution of data storage and access control improves resilience and fault tolerance, while also improving patient privacy \cite{Agbo2019}.
+
+Traditional centralized EHR systems rely on single data repositories managed by hospitals or third-party providers. Although these systems provide straightforward access control, they introduce single points of failure, as any server outage or cyberattack can render records temporarily inaccessible or permanently lost.
+
+In contrast, the proposed decentralized approach distributes storage across the IPFS network, providing built-in redundancy and fault tolerance. During failure simulations, our tests showed negligible performance degradation, demonstrating a key advantage over centralized designs.
+
+Moreover, blockchain-based indexing ensures tamper-proof record references, whereas centralized systems depend on internal audit logs that are vulnerable to insider threats.
+
+In terms of cost, decentralized setups eliminate the need for expensive centralized data centers. However, blockchain transaction fees present a new cost factor, particularly for high-frequency operations such as appointment scheduling.
+
+Overall, the decentralized model offers superior resilience and integrity, though achieving regulatory compliance and managing transaction costs remain areas where centralized systems currently hold an advantage. Centralized systems often rely on internal audit logs, which are susceptible to insider threats and tampering. In contrast, blockchain's immutable ledger design provides verifiable records of every transaction, 
+greatly reducing this vulnerability \cite{Zhang2021}.
+
+
+\subsection{Impact on Predictive Models}
+
+The predictive model operates alongside the decentralized storage system, leveraging the secure infrastructure to access patient data while preserving privacy.
+
+By storing only anonymized inputs and blockchain-referenced outputs, the system ensures that sensitive health information never leaves the patient’s control without consent. This enables safe retraining of the model using aggregated datasets from multiple institutions, fostering continuous improvement in predictive accuracy.
+
+Blockchain also keeps a clear log of when predictions are made and by whom, helping ensure accountability and explainability in healthcare AI. Ethical considerations are also essential when integrating AI into healthcare, particularly to ensure fairness and accountability in predictive models \cite{Vayena2018}.
+
+However, the system’s performance depends on the quality and diversity of input data. If patients withhold records or symptoms, model accuracy may decline. Additionally, the cost of storing prediction results on-chain must be optimized to prevent scalability issues. Federated learning approaches are increasingly being adopted in healthcare to train predictive models collaboratively without centralizing sensitive data. This method could further enhance privacy while improving the accuracy of future versions of our predictive analytics component \cite{Rieke2020}.
+
+Overall, the integration of predictive analytics into a decentralized EHR framework demonstrates the potential for combining AI-driven insights with secure, patient-centric health data management.
+
+% Conclusion and Future Work
+
+\section{Conclusion and Future Work}
+
+This work demonstrates the technical feasibility of a decentralized, patient-controlled healthcare data management system that integrates IPFS for distributed storage, blockchain for tamper-resistant record indexing, and predictive analytics for preliminary health support.
+
+Across qualitative analysis and quantitative experiments, the results indicate that the proposed system can:
+
+\begin{itemize}
+    \item Ensure data integrity and privacy by separating off-chain storage from on-chain indexing, preventing tampering and unauthorized access.
+    \item Provide scalability and resilience, with sub-second data retrieval times even under simulated failure conditions.
+    \item Enable secure and transparent predictive analytics, offering patients AI-driven diagnostic support without compromising their control over sensitive medical data.
+    \item Maintain regulatory alignment at the design level, with technical compatibility to FHIR and HIPAA-oriented security controls.
+    
+\end{itemize}
+
+Together, these findings provide a reliable base for building healthcare systems that give patients control while improving transparency and interoperability.
+
+While the proposed system provides a secure and scalable framework for decentralized healthcare data management, several ideas for future enhancement remain:
+
+\begin{enumerate}
+    \item Advanced Encryption Techniques: Incorporating end-to-end encryption methods such as zero-knowledge proofs or homomorphic encryption would enhance data confidentiality, enabling sensitive computations on encrypted records without exposing raw patient data.
+    \item Cross-Chain Interoperability: To support broader adoption, the system could integrate with multiple blockchain networks using cross-chain bridges or interoperability protocols, ensuring seamless collaboration between different healthcare platforms and jurisdictions.
+    \item Cost Optimization: Implementing Layer 2 scaling solutions (e.g., Polygon, Optimism) and batch transaction techniques could significantly reduce gas costs for high-volume operations like appointment scheduling.
+    \item Refined Predictive Models: Future versions of the predictive health model should be trained on decentralized, federated datasets, improving accuracy while respecting privacy. Incentive mechanisms could be introduced to encourage patients to contribute anonymized data for continual model improvement.
+    \item Formal Compliance Audits: Conducting real-world compliance audits and pilot programs would verify full alignment with regulatory standards, enabling deployment in hospitals and clinics.
+\end{enumerate}
+
+Future work should focus on adapting these concepts for clinical trials and real-world integration.
+
+
+% References
+
+\printbibliography
+
+% Costin: Trebuie facut un singur fisier BIB cu bibliografia. El va contine toate referintele. Incearca sa denumesti unitar etichetele referintele. De exemplu NumePrimAutorAn urmat eventual de a, b, c, ,,, daca exista mai multe lucrari cu acelasi prim autor in acelasi an
+
+
+\end{document}
