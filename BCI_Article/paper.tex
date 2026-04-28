@@ -1,0 +1,476 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.21 of 2022/01/12
+%
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+% T1 fonts will be used to generate the final print and online PDFs,
+% so please use T1 fonts in your manuscript whenever possible.
+% Other font encondings may result in incorrect characters.
+%
+\usepackage{graphicx}
+% Used for displaying a sample figure. If possible, figure files should
+% be included in EPS format.
+%
+% If you use the hyperref package, please uncomment the following two lines
+% to display URLs in blue roman font according to Springer's eBook style:
+%\usepackage{color}
+%\renewcommand\UrlFont{\color{blue}\rmfamily}
+%\urlstyle{rm}
+%
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{statistics}
+\usepackage{placeins}
+\usepackage{txfonts}
+\begin{document}
+%
+\title{From Paper-Based Records to Digital Clinical Workflows: Integrating Decentralized Storage, Interoperability, and AI Assistance}
+%
+\titlerunning{From Paper-Based Records to Digital Clinical Workflows}
+% If the paper title is too long for the running head, you can set
+% an abbreviated paper title here
+%
+\author{Julia Florea\inst{1} \and
+Costin B\u{a}dic\u{a}\inst{2} }
+%
+
+% First names are abbreviated in the running head.
+% If there are more than two authors, 'et al.' is used.
+%
+\institute{University of Craiova, Craiova, Romania \\
+\email{florea.julia.p6a@student.ucv.ro} \and
+\email{costin.badica@edu.ucv.ro} \\}
+%
+\maketitle              % typeset the header of the contribution
+%
+\begin{abstract}
+Many healthcare environments still rely on partially paper-based workflows, where clinical notes are handwritten and patient histories are retrieved manually from fragmented records. This leads to inefficiencies in documentation, delayed access to medical history, and reduced clinical throughput.
+
+This paper proposes a unified electronic health record (EHR) architecture that simplifies clinical workflows and reduces inefficiencies in manual processes. The system combines decentralized storage using blockchain and the InterPlanetary File System (IPFS), standardized interoperability through Fast Healthcare Interoperability Resources (FHIR), and large language model (LLM)-based assistance for clinical data structuring and triage support.
+
+We assess the system terms of performance, interoperability, and AI reliability dimensions. Experimental results show that blockchain and interoperability layers introduce low computational overhead under the evaluated workload, while LLM-based components improve usability but exhibit limitations in semantic reliability under safety-critical conditions.
+
+The findings demonstrate that integration of decentralization, interoperability, and AI is feasible without significant performance cost, but introduces important trade-offs in reliability and clinical safety.
+
+\keywords{Electronic Health Records \and Blockchain \and FHIR \and Artificial Intelligence \and Interoperability}
+\end{abstract}
+%
+%
+%
+
+\section{Introduction}
+
+\subsection{Purpose}
+
+Despite significant progress in digital healthcare systems, many clinical environments still rely on partially digital or even paper-based workflows. Patient records are frequently handwritten, stored in physical archives, and retrieved manually when needed. This approach introduces inefficiencies in documentation, delays in accessing medical history, and increases the risk of incomplete or inconsistent patient information, particularly in high-demand clinical settings.
+
+The paper suggests that the limitations mentioned are overcome by implementing a unified electronic health record (EHR) architecture that fully digitizes clinical workflows and reduces dependence on manual processes. The system enhances data consistency among healthcare providers and facilitates structured exchange of clinical information across multiple heterogeneous systems.
+
+The proposed architecture merges three complementary directions: decentralized storage for secure and resilient data management, standardized interoperability mechanisms for structured clinical data exchange, and AI-assisted interaction to support documentation, retrieval, and interpretation of patient information. Rather than focusing on isolated technological improvements, the goal is to explore how these components can operate together within a single system.
+
+Beyond the architectural design, this work emphasizes system-level behavior and evaluates how the integration of these technologies impacts efficiency, usability, and clinical workflow support in practice.
+
+% \textbf{Contributions.} 
+The contributions of this paper are as follows:
+\begin{itemize}
+    \item We propose a unified architecture integrating decentralized storage, FHIR-based interoperability, and LLM-assisted clinical interaction within a single EHR workflow.
+
+    \item We evaluate system performance under controlled conditions, showing that blockchain operations, IPFS storage, and FHIR transformations introduce only minimal computational resources.
+
+    \item We examine the reliability of LLM-generated clinical outputs, with a focus on structural consistency and semantic correctness.
+
+    \item We characterize the trade-offs between decentralization, interoperability, and AI-assisted reasoning in a single healthcare architecture.
+\end{itemize}
+
+\subsection{Challenges}
+
+A common issue in many healthcare systems is the continued reliance on manual processes. Handwritten medical records are difficult to standardize, prone to errors, and inefficient to maintain over time. Physical storage of patient records further complicates access, especially when historical data must be retrieved quickly during consultations.
+
+At the same time, systems that adopt this approach remain heavily fragmented and difficult to integrate across institutions. Many implementations are still tied to centralized infrastructures, creating single points of failure and increasing the risk of unauthorized access and data breaches \cite{Agbo2019,Yaqoob2022}. 
+
+Some decentralized approaches, particularly those based on blockchain and similar technologies, have been suggested to address issues related to data ownership and protection. They are more easily accessible and flexible, reducing the need for central control, while providing high levels of assurance regarding immutability and auditability \cite{Zhang2021}. However, these solutions introduce new challenges. Healthcare data is complex, continuously updated, and often large in size, making it impractical to store everything directly on-chain. Scalability, latency, and governance are still open concerns, especially in real-world scenarios \cite{Yaqoob2022}.
+
+Existing AI tools are often disassociated from EHR systems, limiting their practical clinical integration and raising concerns related to reliability and data consistency. In this context, AI-based tools are increasingly explored for tasks \cite{Esteva2019,Vayena2018} such as symptom assessment and clinical documentation. 
+
+The main challenge, therefore, is not only to create a secure and scalable architecture, but to understand how decentralization, interoperability, and intelligent assistance interact in practice, and solve the operational issues, which directly affect the efficiency of healthcare delivery and the quality of patient care.
+
+\subsection{Research Questions}
+
+The following research questions guide this study:
+
+\textbf{RQ1:} How does a decentralized architecture affect security, data control, and system usability?
+
+\textbf{RQ2:} To what extent does structured data representation improve accessibility and consistency of medical records?
+
+\textbf{RQ3:} What is the cumulative latency overhead of combined FHIR transformation, AES-GCM encryption, and IPFS propagation compared to traditional centralized storage?
+
+\textbf{RQ4:} How can LLM-assisted triage be integrated without disrupting clinical workflows?
+
+\textbf{RQ5:} To what degree does the isolation of LLM processing from the primary EHR database mitigate PII (Personally Identifiable Information) exposure risks?
+
+\textbf{RQ6:} What design compromises are introduced between patient-controlled data access and the ability to perform structured analytics on medical data?
+
+\section{Related Work}
+
+Research on EHR systems has advanced in three directions: decentralized data management, interoperability through standardized formats, and AI-assisted clinical support. While each direction addresses critical challenges, their behavior within unified systems is still not explored enough.
+
+\subsection{Blockchain-Based EHR Systems}
+
+Blockchain technology has been widely explored for improving data integrity, access control, and auditability in healthcare systems \cite{Agbo2019,Zhang2021,Fang2021}. Architectures such as MedRec \cite{Azaria2016} demonstrate how distributed ledgers can manage permissions and maintain tamper-resistant logs of medical data access. Other surveys highlight ongoing challenges related to scalability, interoperability, and regulatory compliance \cite{Kuo2017,Yaqoob2022}.
+
+To address storage and performance limitations, hybrid architectures combining blockchain with off-chain storage solutions—such as cloud platforms or distributed file systems—have been proposed \cite{Mamun2022,Sonkamble2024}. While minimizing on-chain data load, these techniques ensure the integrity of the entire chain through cryptographic references.
+
+In contrast to interoperability-driven systems, most blockchain-based EHR solutions prioritize data integrity and access control, often at the expense of standardized data representation and system responsiveness under clinical workloads.
+
+\subsection{Interoperability and FHIR-Based Systems}
+
+Interoperability is a fundamental requirement for modern healthcare systems. The Fast Healthcare Interoperability Resources (FHIR) standard provides a widely adopted framework for structuring and exchanging clinical data across multiple platforms \cite{Mandel2016}. Maintained by HL7, FHIR is supported by a mature ecosystem of APIs and implementation guides \cite{HL7FHIR}.
+
+Recent work has explored FHIR-based integration in distributed and cloud-based environments, improving data portability and consistency across institutional environments \cite{Psarra2024}. 
+
+Nevertheless, in practical deployments, FHIR-based systems are typically integrated within centralized healthcare infrastructures where a central EHR system or API gateway coordinates access to FHIR resources. Maintaining consistency, version control, and fine-grained access control across distributed data sources poses challenges when standardized interfaces are extended to decentralized storage layers.
+
+\subsection{AI in Clinical Decision Support and Triage}
+
+the use of artificial intelligence has become more prevalent in clinical decision support, symptom assessment, and medical documentation \cite{Esteva2019,Vayena2018}. Recent advances in large language models have demonstrated good performance in medical question answering and clinical text generation, as shown in systems such as Med-PaLM \cite{Singhal2023} and evaluations of GPT-4 on medical challenge problems \cite{Nori2023}. Benchmarks such as PubMedQA further illustrate the ability of language models to operate on structured biomedical queries \cite{Jin2021}. 
+
+Despite impressive performance in benchmark settings, these models exhibit well-documented limitations, including hallucinations, calibration errors, and brittle reasoning under distribution shifts \cite{Bender2021}. These issues become particularly critical in clinical contexts, where incorrect or overconfident outputs may directly impact decision-making.
+
+Furthermore, the lack of tight coupling with structured EHR data limits the ability of such systems to advantage the longitudinal patient context, constraining both reliability and clinical applicability.
+
+\subsection{Positioning of the Proposed Approach}
+
+The current research has led to notable progress in specific areas, including the storage of decentralized medical data and the development of interoperability standards for healthcare information sharing, as well as AI-assisted clinical decision-making. However, there is a lack of system-level experimental studies that assess these components under a unified architecture and quantify their impact on latency, data consistency, and clinical decision reliability.
+
+In particular, prior evaluations typically isolate these components, focusing separately on blockchain performance, interoperability mechanisms, or AI model accuracy, without analyzing their interdependencies and trade-offs when integrated into a single operational pipeline. 
+
+\section{System Overview}
+
+The system is designed with the primary objective of improving clinical workflow efficiency. Each architectural component contributes to reducing the time required to store, access, and interpret patient data.
+
+\subsection{Architecture Design}
+
+The architecture is a hybrid one, designed for managing electronic health records, combining blockchain-based coordination, off-chain decentralized storage, and standardized data exchange mechanisms. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{ArchitectureDiagram.png}
+    \caption{System architecture illustrating the interaction between actors, frontend application, client-side cryptographic layer, backend services, blockchain smart contracts, and IPFS storage.}
+    \label{fig:system-architecture}
+\end{figure}
+\FloatBarrier
+
+Fig.~\ref{fig:system-architecture} illustrates the structural organization of the system. This is organized into five logical layers: (i) actor layer, (ii) frontend application layer, (iii) backend service layer, (iv) blockchain layer, and (v) off-chain storage layer.
+
+The actor layer consists of patients, healthcare practitioners, and proxy users, each interacting with the system through role-specific interfaces. These interactions are handled by the frontend layer, implemented as a browser-based decentralized application (dApp). The frontend provides user interfaces tailored to each role and integrates Web3 functionality for blockchain interaction. It also includes a client-side cryptographic module responsible for key derivation, encryption, and decryption operations performed before any sensitive data leaves the user environment.
+
+The blockchain layer serves as a coordination and integrity layer rather than a storage system. Only essential metadata is stored on-chain, including content identifiers (CIDs), access control policies, and audit-related events. To support modularity, multiple smart contracts are deployed, each responsible for a distinct function such as identity management, access control, and record referencing. 
+
+Medical data is stored off-chain using the InterPlanetary File System (IPFS) \cite{Benet2014}, a distributed content-addressable storage network. Each medical record is encoded as a structured document and stored as a content-addressed object, producing a unique CID. These identifiers are anchored on the blockchain, enabling verifiable linkage between on-chain metadata and off-chain encrypted data. This design enables efficient storage of large medical datasets, while preserving integrity and traceability.
+
+To ensure confidentiality, the system applies client-side encryption prior to storage. Medical records are encrypted using symmetric encryption (AES in Galois/Counter Mode) with randomly generated initialization vectors, ensuring semantic security and resistance to ciphertext manipulation. As a result, data stored in IPFS remains encrypted and unintelligible without the corresponding decryption keys.
+
+Key management follows a hierarchical model. A user-specific access key is derived from user credentials using a password-based key derivation function (PBKDF2 with SHA-256), incorporating the user's blockchain address as a salt. This binds cryptographic identity to blockchain identity while increasing resistance to brute-force attacks. For each medical record, a unique record-level encryption key is generated and subsequently wrapped using the user-specific access key. 
+
+Access delegation is supported through controlled key sharing mechanisms. Proxy users may be granted temporary access through delegated credentials, while healthcare practitioners access records based on authorization policies enforced at the blockchain layer. In all cases, access requires both on-chain authorization and possession of the corresponding decryption keys, establishing a dual-layer access control model.
+
+Data integrity is ensured through cryptographic hashing and the content-addressable nature of IPFS. Any modification to a medical record results in a different CID, which can be detected by comparing it against the blockchain-anchored reference. 
+
+The backend service layer acts as an orchestration component that connects the frontend, blockchain contracts, storage system, and external services. It exposes application programming interfaces (APIs), manages transaction workflows, and coordinates system-level operations. This layer includes services for FHIR-based data transformation, as well as an interface for interacting with the AI module used for clinical triage and report generation. 
+
+Interoperability is achieved through the adoption of the FHIR standard. Medical data is represented as FHIR-compliant resources and transformed via dedicated import and export services within the backend layer. This decoupling of interoperability logic from blockchain operations allows the system to maintain flexibility while supporting standardized data exchange with external healthcare infrastructures.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{SequenceDiagram.png}
+    \caption{End-to-end sequence diagram of the system workflow, illustrating interactions between frontend, backend services, LLM processing, IPFS storage, and blockchain operations across clinical data generation, storage, retrieval, and update phases.}
+    \label{fig:sequence-diagram}
+\end{figure}
+\FloatBarrier
+
+Fig.~\ref{fig:sequence-diagram} details the dynamic interaction flow between all system components. The sequence begins with user input captured at the frontend layer, which is forwarded to the backend services for processing. Depending on the operation, the backend coordinates interactions with the LLM module for triage and report generation, the IPFS network for decentralized storage, and the blockchain layer for metadata registration and access control enforcement. Data retrieval follows a similar path in reverse, combining blockchain-based authorization with IPFS content access and client-side decryption. This sequence highlights the separation of responsibilities across components and illustrates how data flows securely and consistently throughout the system.
+
+\section{System Features}
+
+The system is designed around patient-centric control of electronic health records, where medical data is treated as structured, portable, and access-controlled digital assets rather than static records stored in isolated institutional systems. The architecture supports secure storage, controlled sharing, and standardized representation of clinical information.
+
+The system is constructed around a structured patient data model comprising diagnoses, treatments, allergies, and clinical encounters. This information is stored and maintained in a format aligned with clinical workflows, enabling both patient access and controlled healthcare provider access. All access to records is governed by explicit authorization policies defined by the patient.
+
+Access control is implemented using blockchain-based authorization mechanisms that ensure transparency and immutability of permission changes. Patients can grant or revoke access to healthcare providers, with each action recorded as an auditable event on the blockchain. The system also supports proxy-based access, allowing designated users to act on behalf of the patient under predefined authorization rules, reflecting real-world caregiving scenarios.
+
+To support interoperability with external healthcare systems, the platform adopts the FHIR standard. Patient records can be exported as FHIR-compliant resources (e.g., bundles) and imported from external systems. These transformations are handled through dedicated backend services that map between the internal data representation and standardized FHIR structures, allowing bidirectional compatibility with traditional healthcare infrastructures.
+
+Security is treated as an important design requirement. All sensitive medical data is encrypted on the client side prior to storage, ensuring that plaintext data is never exposed outside the user’s environment. Data confidentiality is maintained through symmetric encryption (AES-GCM), while access is controlled via cryptographically derived keys bound to user identities. This ensures that only authorized entities possessing valid keys and permissions can decrypt and access medical records.
+
+Data deletion is achieved by revoking access keys and removing pinned IPFS references. Without the corresponding decryption keys, the encrypted data becomes inaccessible, providing a form of cryptographic access revocation, which limits data accessibility but does not guarantee physical deletion in distributed storage systems.
+
+In addition to structural and security mechanisms, the system incorporates a semantic alignment layer that maps medical data to standardized terminologies. This improves consistency of representation and enhances compatibility with external analytics and decision-support systems by ensuring that clinical concepts are expressed using recognized medical vocabularies.
+
+By combining these components, the system transforms health records from static, manually managed documents into accessible, structured, and reusable digital assets.
+
+\subsection{Large Language Model Integration}
+
+In addition to data management, the system aims to reduce the time required for clinical documentation, decision-making and patient interaction.
+
+The system integrates a Large Language Model (LLM) component to provide a natural language interface for interacting with structured medical data. This component enables users to describe symptoms and health concerns in free-form text, which is then mapped to structured representations and system queries.
+
+The LLM operates by combining user-provided input with relevant structured patient data retrieved from the system. Its outputs are generated through prompt-based conditioning over this combined context, enabling it to produce structured summaries and explanations of reported symptoms. The responses are designed to assist in summarizing and structuring patient input, reducing the effort required for manual documentation rather than replacing clinical judgment.
+
+A significant feature of this component is the generation of a structured triage report. Based on the ongoing interaction, the system produces a summary of patient-reported symptoms and relevant contextual information. This report is intended for pre-consultation use by healthcare practitioners.
+
+Initially, the triage report is assigned a \textit{preliminary} status, indicating that it is automatically generated and has not been clinically validated. During a medical consultation, practitioners may review and modify the report. Once validated, it is marked as \textit{final} and stored as part of the patient’s official medical record.
+
+The LLM is built using structured prompts that combine both real-time user input and relevant patient data. Its role is explicitly constrained to information synthesis and communication support. The system does not rely on the LLM for autonomous diagnosis, ensuring that outputs are interpreted as assistive suggestions, rather than clinical decisions.
+
+\section{Evaluation}
+
+The evaluation focuses on analyzing the behavior of the proposed system under controlled experimental conditions, with emphasis on the interaction between decentralized storage, interoperability mechanisms, cryptographic security, and AI-assisted processing. The objective is to assess system correctness, performance characteristics, and integration overhead, instead of validating clinical deployment readiness.
+
+\subsection{Qualitative Evaluation}
+
+\textbf{System Architecture and Data Flow}
+
+The system is structured as a multi-layer architecture in which responsibilities are clearly separated across data representation, storage, access control, and user interaction layers. Clinical data is represented using structured formats aligned with FHIR resources, while storage and integrity are managed through blockchain and IPFS-based components. User interaction is handled through a frontend interface, enhanced by a conversational layer.
+
+This separation enables independent operation of each subsystem while maintaining a consistent data flow. Patient records are transformed into standardized representations for interoperability and are subsequently mapped back into internal structures when imported.
+
+\textbf{Interoperability and Data Consistency}
+
+To evaluate interoperability behavior, patient records containing multiple clinical entities (conditions, treatments, allergies, and encounters) were exported to FHIR-compliant bundles and subsequently re-imported.
+
+The evaluation was conducted over repeated runs using three representative record configurations (small, medium, and complex). The following observations were recorded:
+
+\begin{itemize}
+    \item Structural integrity of FHIR resources was preserved during round-trip transformations.
+    \item Core clinical fields (demographics, diagnoses, treatments) remained consistent after import/export operations.
+    \item The system successfully handled both FHIR R4 and STU3 formats through adaptive parsing logic.
+\end{itemize}
+
+During import operations, normalization procedures were applied to ensure consistency of internal representations, including handling of missing values and restructuring of nested coding fields. 
+
+\textbf{Security and Access Control}
+
+Security is implemented as a layered mechanism combining blockchain-based authorization with client-side encryption.
+
+At the blockchain layer, access control policies are enforced through smart contracts that manage permissions and audit access events. At the data layer, medical records are encrypted prior to storage using AES-GCM encryption, ensuring confidentiality even if storage is compromised.
+
+These mechanisms operate independently: blockchain enforces authorization, while encryption ensures confidentiality of stored data.
+
+\textbf{User Interaction and System Usability}
+
+The system provides a conversational interface that enables users to interact with structured medical data using natural language. The interface abstracts underlying data structures and presents responses in a simplified format, improving accessibility for non-technical users.
+
+\textbf{Interpretation}
+
+The qualitative evaluation indicates that the system components operate in a coordinated manner, with clear separation of responsibilities across layers. The main contribution of this design is the integration of interoperability, security, and usability within a unified workflow rather than optimization of individual components in isolation.
+
+\subsection{Quantitative Evaluation}
+
+All experiments were conducted in a controlled environment on a single development machine. Each measurement was repeated multiple times, and average values are reported. The system was evaluated under three record complexity levels: small, medium, and complex.
+
+\textbf{FHIR Processing Performance}
+
+FHIR transformation performance was measured for both export and import operations across different record complexities.
+
+\begin{table}[!htbp]
+\caption{FHIR transformation performance across record complexities}
+\label{tab:fhir_perf}
+\centering
+\begin{tabular}{lcc}
+\hline
+\textbf{Record Complexity} & \textbf{Export (ms)} & \textbf{Import (ms)} \\
+\hline
+Small   & 0.369 & 0.305 \\
+Medium  & 0.602 & 0.542 \\
+Complex & 0.747 & 0.675 \\
+\hline
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+The results indicate a gradual increase in processing time proportional to record complexity, reflecting the additional overhead introduced by nested FHIR structures. Despite this increase, execution times remain within sub-millisecond to low-millisecond ranges, confirming that interoperability processing does not introduce significant latency.
+
+\textbf{Cryptographic Performance}
+
+Encryption and decryption performance was evaluated using AES-256-GCM across different record sizes.
+
+\begin{table}[!htbp]
+\caption{Cryptographic operation performance}
+\label{tab:crypto_performance}
+\centering
+\begin{tabular}{lccc}
+\hline
+\textbf{Operation} & \textbf{Small (ms)} & \textbf{Medium (ms)} & \textbf{Large (ms)} \\
+\hline
+Key Generation & \multicolumn{3}{c}{0.240} \\
+Encryption     & 0.228 & 0.345 & 1.868 \\
+Decryption     & 0.216 & 0.476 & 2.378 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+The results show predictable scaling behavior with respect to input size while maintaining millisecond-level execution times. This confirms that encryption and decryption do not represent system bottlenecks.
+
+\textbf{LLM performance}
+
+The AI components in the system are powered by a locally deployed large language model using the Ollama inference framework. Specifically, all experiments were conducted using the \texttt{qwen2.5:1.5b-instruct} model.
+
+Different interaction tasks were configured with task-specific generation limits:
+\begin{itemize}
+    \item Diagnosis generation: up to 600 tokens
+    \item Visit summary generation: up to 300 tokens
+    \item Triage report generation: up to 400 tokens
+    \item Conversation title generation: up to 24 tokens
+\end{itemize}
+
+The model was executed with low-temperature settings (0.1--0.2) to reduce stochastic variability and ensure consistent structured outputs. All inference was performed locally without external API calls, ensuring full control over data privacy and reproducibility.
+
+The LLM module represents the dominant source of computational cost, with observed response times in the range of 18--21 seconds per case. This confirms that system latency is primarily driven by AI inference rather than infrastructure overhead.
+
+To evaluate the reliability of AI-assisted clinical interaction, an  evaluation pipeline was applied to a dataset of 80 synthetic clinical cases distributed across five medical categories. Each case was processed using a deterministic pipeline that generated structured outputs aligned with predefined schemas, enabling consistent scoring across multiple dimensions.
+
+The aggregated results are presented in Table~\ref{tab:llm_global}. These results indicate that the model consistently produces structurally valid outputs with moderate completeness, while maintaining a non-negligible hallucination rate. Importantly, the system exhibits stable behavior across runs, with minimal variance due to deterministic evaluation conditions, suggesting that variability is driven by input complexity rather than stochastic instability.
+
+\begin{table}[!htbp]
+\caption{Global LLM evaluation metrics}
+\label{tab:llm_global}
+\centering
+\begin{tabular}{lc}
+\hline
+\textbf{Metric} & \textbf{Value} \\
+\hline
+Structure Validity & 0.703 \\
+Completeness (mean $\pm$ std) & 0.713 $\pm$ 0.046 \\
+Hallucination Rate & 0.111 \\
+Robustness & 0.633 \\
+Quality Score (mean $\pm$ std) & 0.745 $\pm$ 0.075 \\
+Problematic Case Rate & 0.113 \\
+\hline
+\end{tabular}
+\end{table}
+
+Further analysis reveals domain-dependent performance variation, as shown in Table~\ref{tab:llm_category}.
+
+\begin{table}[!htbp]
+\caption{LLM performance across clinical categories}
+\label{tab:llm_category}
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Category} & \textbf{Completeness} & \textbf{Hallucination} & \textbf{Robustness} & \textbf{Quality} \\
+\hline
+General           & 0.710 & 0.102 & 0.636 & 0.757 \\
+Gastrointestinal  & 0.710 & 0.134 & 0.616 & 0.732 \\
+Respiratory       & 0.719 & 0.102 & 0.646 & 0.726 \\
+Neurological      & 0.742 & 0.021 & 0.725 & 0.795 \\
+Cardiovascular    & 0.697 & 0.158 & 0.585 & 0.731 \\
+\hline
+\end{tabular}
+\end{table}
+
+Worst-case analysis further highlights that hallucination spikes (up to 0.595) can significantly degrade robustness, reducing it to 0.286 in extreme cases, even when structural validity is preserved. This confirms that system reliability is constrained primarily by semantic drift rather than formatting errors.
+
+Taken together, the results show that the non-AI components of the system operate with negligible overhead and high consistency, while the LLM component introduces a fundamental trade-off between usability and semantic reliability. The model performs well as a structured interaction and summarization layer, but does not achieve the level of reliability required for autonomous clinical decision-making.
+
+Since the evaluation is conducted under controlled conditions using synthetic clinical cases, it ensures reproducibility but does not fully capture real-world variability. Additionally, LLM outputs are assessed using automated metrics rather than expert clinical validation, and should therefore be interpreted as an approximation of semantic reliability rather than a definitive measure of clinical correctness.
+
+\subsection{Results and Discussion}
+
+The experimental results demonstrate that the proposed architecture successfully integrates decentralized storage, interoperability standards, and AI-assisted processing without introducing significant infrastructure overhead. Both FHIR transformations and cryptographic operations remain within sub-millisecond to low-millisecond ranges, confirming that neither interoperability, nor security mechanisms cause performance bottlenecks under the evaluated workload.
+
+In contrast, the LLM component dominates system latency, with response times in the order of tens of seconds per interaction. This reflects the inherent computational cost of large language model inference and highlights a clear separation between lightweight system operations and AI-driven processing.
+
+From a reliability perspective, the LLM consistently produces structurally valid outputs aligned with predefined schemas, achieving a structure validity of 0.703 and a completeness level of 0.713. However, the presence of a hallucination rate of 0.111 indicates that semantic correctness is a limitation. This behavior is further reflected in the robustness score of 0.633, which captures the combined effect of coverage and correctness. 
+
+This hallucination rate can be attributed primarily to the mapping between unstructured patient descriptions and structured clinical representations. This introduces ambiguity, particularly when symptoms are not well defined or spread across multiple diagnostic categories. At the same time, the integration of medical terminology within constrained output schemas requires the model to replace natural language input with structured formats such as FHIR-like representations. These challenges are amplified in cases involving multi-condition interactions or implicit clinical assumptions, where the model may generate plausible but unsupported inferences.
+
+A key observation is that the system does not exhibit catastrophic failure modes, but rather degrades gradually under more complex or ambiguous inputs. Worst-case analysis shows that hallucination spikes can significantly impact robustness, confirming that semantic drift—not structural inconsistency—is the primary source of unreliability.
+
+Performance also varies across clinical domains. More structured domains, such as neurological cases, exhibit higher robustness due to lower ambiguity, while domains requiring multi-factor reasoning, such as cardiovascular conditions, show reduced reliability. 
+
+Overall, the results highlight a fundamental trade-off. While decentralization and interoperability can be achieved efficiently from a systems perspective, the integration of AI introduces uncertainty that cannot be fully eliminated through architectural design alone. The LLM component enhances usability and accessibility, but shifts the primary challenge from system performance to semantic reliability.
+
+This leads to a central conclusion: the feasibility of integrated decentralized healthcare systems is not constrained by infrastructure, but by the difficulty of ensuring correctness in AI-assisted reasoning. 
+
+\section{Conclusion and Future Work}
+
+This paper investigated the design of a unified electronic health record system that integrates decentralized storage, interoperability standards, and AI-assisted clinical interaction. The primary goal was to address inefficiencies in current healthcare workflows, particularly those arising from paper-based documentation and fragmented access to patient histories.
+
+The results demonstrate that decentralization and interoperability mechanisms can be integrated with negligible system-level overhead. However, the inclusion of LLMs introduces a fundamental trade-off: while they improve usability and reduce documentation effort, their outputs remain unreliable in safety-critical reasoning tasks. This indicates that the main limitation of such integrated systems is not computational performance, but semantic reliability and trustworthiness of AI-generated clinical content.
+
+Future work should therefore focus on improving the safety and grounding of AI components. One promising direction is the integration of Retrieval-Augmented Generation (RAG), which would allow the LLM to access verified medical knowledge sources at inference time, reducing the observed hallucination rate of 11.1\% (Table~\ref{tab:llm_global}). By grounding responses in authoritative clinical data, RAG-based approaches can improve semantic reliability and reduce unsupported inferences. In addition, we should include validation in real-world clinical environments to better understand workflow impact, user trust, and regulatory constraints.
+
+In conclusion, the study shows that combining decentralization, interoperability, and AI is technically feasible, but clinically safe deployment requires assurance for semantic correctness and decision support reliability.
+%
+% ---- Bibliography ----
+%
+% BibTeX users should specify bibliography style 'splncs04'.
+% References will then be sorted and formatted in the correct style.
+%
+% \bibliographystyle{splncs04}
+% \bibliography{mybibliography}
+%
+\begin{thebibliography}{99}
+
+\bibitem{Agbo2019}
+Agbo, C.C., Mahmoud, Q.H., Eklund, J.M.: Blockchain technology in healthcare: A systematic review. Healthcare \textbf{7}(2), 56 (2019)
+
+\bibitem{Azaria2016}
+Azaria, A., Ekblaw, A., Vieira, T., Lippman, A.: MedRec: Using blockchain for medical data access and permission management. In: Proceedings of the IEEE 2nd International Conference on Open and Big Data (OBD), pp. 25--30. IEEE (2016)
+
+\bibitem{Benet2014}
+Benet, J.: IPFS - Content Addressed, Versioned, P2P File System. arXiv:1407.3561 (2014)
+
+\bibitem{Esteva2019}
+Esteva, A., Robicquet, A., Ramsundar, B., et al.: A guide to deep learning in healthcare. Nature Medicine \textbf{25}(1), 24--29 (2019)
+
+\bibitem{Fang2021}
+Fang, H.S.A., Tan, T.H., Tan, Y.F.C., Tan, M.: Blockchain personal health records: Systematic review. Journal of Medical Internet Research \textbf{23}(4), e25094 (2021)
+
+\bibitem{HL7FHIR}
+HL7: FHIR Release 4 Specification. Available at: \url{https://www.hl7.org/fhir/} (2019)
+
+\bibitem{Kuo2017}
+Kuo, T.T., Kim, H.E., Ohno-Machado, L.: Blockchain distributed ledger technologies for biomedical and health care applications. Journal of the American Medical Informatics Association \textbf{24}(6), 1211--1220 (2017)
+
+\bibitem{Mamun2022}
+Mamun, A.A., Azam, S., Gritti, C.: Blockchain-based electronic health records management: A comprehensive review and future research direction. IEEE Access \textbf{10}, 5768--5789 (2022)
+
+\bibitem{Mandel2016}
+Mandel, J.C., Kreda, D.A., Mandl, K.D., Kohane, I.S., Ramoni, R.B.: SMART on FHIR: A standards-based interoperable apps platform for electronic health records. Journal of the American Medical Informatics Association \textbf{23}(5), 899--908 (2016)
+
+\bibitem{Psarra2024}
+Psarra, E., Apostolou, D., Verginadis, Y., Patiniotakis, I., Mentzas, G.: Permissioned blockchain network for proactive access control to electronic health records. BMC Medical Informatics and Decision Making \textbf{24}, 303 (2024)
+
+\bibitem{Singhal2023}
+Singhal, K., et al.: Large language models encode clinical knowledge. Nature \textbf{620}, 172--180 (2023)
+
+\bibitem{Nori2023}
+Nori, H., King, N., McKinney, S.M., Carignan, D., Horvitz, E.: Capabilities of GPT-4 on medical challenge problems. arXiv:2303.13375 (2023)
+
+\bibitem{Jin2021}
+Jin, Q., Dhingra, B., Liu, Z., Cohen, W.W., Lu, X.: PubMedQA: A dataset for biomedical research question answering. In: Proc. EMNLP, pp. 2567--2577 (2021)
+
+\bibitem{Bender2021}
+Bender, E.M., Gebru, T., McMillan-Major, A., Shmitchell, S.: On the dangers of stochastic parrots: Can language models be too big? In: Proceedings of the ACM Conference on Fairness, Accountability, and Transparency (FAccT), pp. 610--623 (2021)
+
+\bibitem{Sonkamble2024}
+Sonkamble, R.G., Bongale, A.M., Phansalkar, S., Dharrao, D.S.: A secure interoperable method for electronic health records exchange on cross-platform blockchain network. MethodsX \textbf{13}, 103002 (2024)
+
+\bibitem{Vayena2018}
+Vayena, E., Blasimme, A., Cohen, I.G.: Machine learning in medicine: Addressing ethical challenges. npj Digit. Med. \textbf{1}, 19 (2018)
+
+\bibitem{Yaqoob2022}
+Yaqoob, I., Salah, K., Jayaraman, R., Al-Hammadi, Y.: Blockchain for healthcare data management: Opportunities, challenges, and future recommendations. Neurocomputing \textbf{469}, 336--353 (2022)
+
+\bibitem{Zhang2021}
+Zhang, A., Lin, X.: Towards secure and privacy-preserving data sharing in e-health systems via blockchain. Information Sciences \textbf{527}, 489--500 (2021)
+
+\end{thebibliography}
+
+
+\end{document}
